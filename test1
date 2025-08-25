@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NWEA Language Usage – Rebuilt (Single File)</title>
+  <style>
+    :root{--accent:#3949ab;--fg:#1b1f23;--muted:#667085;--bg:#f6f8fb}
+    *{box-sizing:border-box}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg);margin:0}
+    header{background:linear-gradient(135deg,#3949ab,#6a82fb);color:#fff;padding:20px 16px}
+    header h1{margin:0;font-size:1.3rem}
+    header p{margin:.25rem 0 0;opacity:.95}
+    .wrap{max-width:980px;margin:18px auto;padding:0 14px}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+    .pill{border:1px solid #d8dee4;background:#fff;padding:10px 14px;border-radius:999px;cursor:pointer}
+    .score{margin-left:auto;font-weight:700;background:#fff;border:1px solid #e6e9ef;padding:8px 12px;border-radius:10px}
+    .item{background:#fff;border:1px solid #e6e9ef;border-radius:12px;padding:14px;margin:10px 0}
+    .qtop{display:flex;gap:6px;align-items:flex-start}
+    .qnum{font-weight:700;color:#3949ab}
+    .choice{display:block;margin:6px 0}
+    .short{width:100%;max-width:360px;padding:10px;border:1px solid #d8dee4;border-radius:10px}
+    .btn{border:1px solid #d8dee4;background:#fff;padding:8px 12px;border-radius:10px;cursor:pointer}
+    .btn-primary{background:#0ea5e9;color:#fff;border-color:#0ea5e9}
+    .fb{display:none;margin-top:8px;padding:10px;border-radius:10px;border:1px dashed #cbd5ff}
+    .ok{background:#e8f5e9;border-color:#bde5c1}
+    .bad{background:#ffebee;border-color:#ffcdd2}
+    .muted{color:#667085}
+    noscript{display:block;background:#fff3cd;color:#856404;border:1px solid #ffeeba;padding:12px;border-radius:10px;margin:12px 0}
+    .revblock{margin-top:8px}
+  </style>
+</head>
+<body>
+<header>
+  <h1>NWEA-style Language Usage Practice (Rebuilt)</h1>
+  <p>20 items • instant feedback • bilingual explanations (EN/VI)</p>
+</header>
+
+<div class="wrap">
+  <noscript><b>JavaScript is disabled.</b> Please enable it to use this interactive practice.</noscript>
+
+  <div class="toolbar">
+    <button class="pill" id="reviewBtn" type="button">Review mode</button>
+    <button class="pill" id="resetBtn" type="button">Reset</button>
+    <span class="score" id="scoreBox">Score: 0 / 20</span>
+  </div>
+
+  <div id="items" aria-live="polite">Loading…</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var items = [
+    {"type":"mc","question":"Each of the dogs ___ its tail.","choices":["wag","wags","wagging","are wagging"],"correctIndex":1,"en":"Subject is \"each\" (singular), so use \"wags\".","vi":"Chủ ngữ \"each\" là số ít → dùng \"wags\"."},
+    {"type":"mc","question":"Which sentence maintains pronoun agreement & formal style?","choices":["Every student must bring their notebook.","Each student must bring their notebooks.","A student must bring his or her notebooks.","All students must bring their notebooks."],"correctIndex":3,"en":"Plural \"students\" pairs with plural \"their\".","vi":"Chủ ngữ số nhiều \"students\" đi với \"their\"."},
+    {"type":"mc","question":"Fix the dangling modifier: Running through the park, the flowers were beautiful.","choices":["Running through the park, I saw beautiful flowers.","Running through the park, the flowers looked beautiful to me.","The flowers were beautiful, running through the park.","I running through the park saw beautiful flowers."],"correctIndex":0,"en":"Intro phrase must modify the subject that follows.","vi":"Mệnh đề mở đầu phải bổ nghĩa cho chủ ngữ ngay sau."},
+    {"type":"mc","question":"Choose correct parallel structure.","choices":["She likes to swim, running, and to bike.","She likes swimming, running, and biking.","She likes to swim, to running, and biking.","She likes swim, run, and biking."],"correctIndex":1,"en":"Use the same form for all items (gerunds).","vi":"Dùng cùng dạng cho các mục (V‑ing)."},
+    {"type":"short","question":"The new rule had a strong ____ on attendance.","answerSet":["effect"],"en":"\"Effect\" is a noun (result).","vi":"\"Effect\" là danh từ (kết quả)."},
+    {"type":"mc","question":"Everyone ___ Maria must submit the form.","choices":["accept","except","expect","accepts"],"correctIndex":1,"en":"\"Except\" means excluding.","vi":"\"Except\" nghĩa là ngoại trừ."},
+    {"type":"mc","question":"Fix the comma splice: I was tired, I went to bed.","choices":["I was tired, so I went to bed.","Because I was tired. I went to bed.","I was tired; and I went to bed.","I was tired because I went to bed."],"correctIndex":0,"en":"Comma + coordinating conjunction.","vi":"Dấu phẩy + liên từ đẳng lập."},
+    {"type":"mc","question":"Choose the correct possessive: The ___ leashes were tangled.","choices":["dogs","dog's","dogs'","doges'"],"correctIndex":2,"en":"Plural ending in s → add apostrophe.","vi":"Danh từ số nhiều tận cùng s → thêm dấu nháy đơn."},
+    {"type":"mc","question":"Punctuate the list: She brought three things ___ a map, a flashlight, and snacks.","choices":["; ",": ",", "," ,"— "],"correctIndex":1,"en":"Use a colon to introduce a list.","vi":"Dùng dấu hai chấm để giới thiệu danh sách."},
+    {"type":"tf","question":"This is correct: She and me went to the store.","correctBool":false,"en":"Use subject pronoun: She and \"I\".","vi":"Dùng đại từ chủ ngữ: She and \"I\"."},
+    {"type":"mc","question":"Fix the fragment: Because the weather was bad.","choices":["We stayed inside because the weather was bad.","Because the weather was bad, therefore we stayed inside.","Because the weather was bad, which was unfortunate.","Because the weather was bad, making us sad."],"correctIndex":0,"en":"Make the dependent clause part of a full sentence.","vi":"Ghép mệnh đề phụ vào câu hoàn chỉnh."},
+    {"type":"mc","question":"Fix the run-on: I like pizza I eat it often.","choices":["I like pizza, and I eat it often.","I like pizza eating it often.","I like pizza; and eat it often.","I like pizza because I eat it often."],"correctIndex":0,"en":"Join two independent clauses with comma + conjunction.","vi":"Nối hai mệnh đề độc lập bằng dấu phẩy + liên từ."},
+    {"type":"mc","question":"Most formal revision: \"Kids today are kinda obsessed with phones.\"","choices":["Kids today are kinda obsessed with phones.","Many students today are overly dependent on their phones.","Today's kiddos are super into phones.","Students today be on phones."],"correctIndex":1,"en":"Academic tone: precise and neutral.","vi":"Phong cách học thuật: chính xác, trung tính."},
+    {"type":"mc","question":"Most concise: Due to the fact that she was late, we missed the bus.","choices":["Because she was late, we missed the bus.","Owing to the lateness that she had, we missed the bus.","As a result of her being late, we missed the bus.","In light of the fact she was late, we missed the bus."],"correctIndex":0,"en":"Replace wordy phrase with \"because\".","vi":"Thay cụm dài bằng \"because\"."},
+    {"type":"mc","question":"Fill the transition: The team practiced for months; ___, they still lost.","choices":["however","therefore","moreover","meanwhile"],"correctIndex":0,"en":"\"However\" shows contrast.","vi":"\"However\" thể hiện tương phản."},
+    {"type":"mc","question":"Best active voice of \"The experiment was completed by the students.\"","choices":["The students completed the experiment.","The experiment was being completed by the students.","Completing the experiment were the students.","The experiment completed the students."],"correctIndex":0,"en":"Subject + verb + object.","vi":"Chủ ngữ + động từ + tân ngữ."},
+    {"type":"short","question":"Between you and ___, the plan needs work.","answerSet":["me"],"en":"After \"between\", use object pronoun.","vi":"Sau \"between\" dùng đại từ tân ngữ."},
+    {"type":"mc","question":"Of the two options, this is the ___ choice.","choices":["better","best","more better","most best"],"correctIndex":0,"en":"Comparative for two; superlative for three+.","vi":"Hai lựa chọn dùng so sánh hơn."},
+    {"type":"mc","question":"Nonessential clause commas (assume one brother):","choices":["My brother who lives in Hue is visiting.","My brother, who lives in Hue is visiting.","My brother who lives in Hue, is visiting.","My brother, who lives in Hue, is visiting."],"correctIndex":3,"en":"Set off the clause with two commas.","vi":"Đặt mệnh đề giữa hai dấu phẩy."},
+    {"type":"tf","question":"Correct (assume one brother): My brother, who lives in Hue, is visiting.","correctBool":true,"en":"Nonessential clause needs commas.","vi":"Mệnh đề không thiết yếu cần dấu phẩy."}
+  ];
+
+  var score = 0, counted = [], review = false;
+  function two(n){ return (n<10 ? "0" : "") + n; }
+  function byId(id){ return document.getElementById(id); }
+  function norm(s){
+    s = String(s || "").toLowerCase().replace(/^\s+|\s+$/g,"").replace(/[^\w\-']/g,"");
+    return s;
+  }
+
+  function start(){
+    try { render(); }
+    catch(e){ byId("items").innerHTML = "<div class=\"item\">Error: " + String(e) + "</div>"; }
+  }
+
+  function render(){
+    var host = byId("items");
+    counted = new Array(items.length);
+    var frag = document.createDocumentFragment();
+    for (var i=0;i<items.length;i++){
+      var it = items[i];
+      var card = document.createElement("div"); card.className="item"; card.id="item-"+i;
+      var top = document.createElement("div"); top.className="qtop";
+      var num = document.createElement("div"); num.className="qnum"; num.appendChild(document.createTextNode(two(i+1)));
+      var q = document.createElement("div"); q.appendChild(document.createTextNode(it.question));
+      top.appendChild(num); top.appendChild(q); card.appendChild(top);
+
+      var box = document.createElement("div");
+      if (it.type==="mc"){
+        for (var c=0;c<it.choices.length;c++){
+          var lab=document.createElement("label"); lab.className="choice";
+          var r=document.createElement("input"); r.type="radio"; r.name="q"+i; r.value=String(c);
+          lab.appendChild(r); lab.appendChild(document.createTextNode(" "+String.fromCharCode(65+c)+". "+it.choices[c]));
+          box.appendChild(lab);
+        }
+      } else if (it.type==="tf"){
+        var l1=document.createElement("label"); l1.className="choice"; var r1=document.createElement("input"); r1.type="radio"; r1.name="q"+i; r1.value="true"; l1.appendChild(r1); l1.appendChild(document.createTextNode(" True"));
+        var l2=document.createElement("label"); l2.className="choice"; var r2=document.createElement("input"); r2.type="radio"; r2.name="q"+i; r2.value="false"; l2.appendChild(r2); l2.appendChild(document.createTextNode(" False"));
+        box.appendChild(l1); box.appendChild(l2);
+      } else {
+        var inp=document.createElement("input"); inp.type="text"; inp.className="short"; inp.id="q"+i+"-short"; inp.placeholder="Type your answer…"; box.appendChild(inp);
+      }
+      card.appendChild(box);
+
+      var actions=document.createElement("div");
+      var btn=document.createElement("button"); btn.className="btn btn-primary"; btn.type="button"; btn.setAttribute("data-idx",String(i)); btn.appendChild(document.createTextNode("Check"));
+      actions.appendChild(btn); card.appendChild(actions);
+
+      var fb=document.createElement("div"); fb.className="fb"; fb.id="fb-"+i;
+      var st=document.createElement("div"); st.id="fb-status-"+i;
+      var cor=document.createElement("div"); cor.id="fb-correct-"+i; cor.className="muted";
+      var en=document.createElement("div"); en.id="fb-en-"+i;
+      var vi=document.createElement("div"); vi.id="fb-vi-"+i;
+      fb.appendChild(st); fb.appendChild(cor); fb.appendChild(en); fb.appendChild(vi);
+      card.appendChild(fb);
+
+      frag.appendChild(card);
+    }
+    host.innerHTML = ""; host.appendChild(frag);
+
+    host.addEventListener("click", function(e){
+      var t = e.target || e.srcElement;
+      if (t && t.tagName==="BUTTON" && t.getAttribute("data-idx")!=null){
+        check(parseInt(t.getAttribute("data-idx"),10));
+      }
+    });
+    byId("resetBtn").addEventListener("click", resetAll);
+    byId("reviewBtn").addEventListener("click", toggleReview);
+    updateScore();
+  }
+
+  function check(i){
+    var it=items[i], fb=byId("fb-"+i), st=byId("fb-status-"+i), cor=byId("fb-correct-"+i), en=byId("fb-en-"+i), vi=byId("fb-vi-"+i);
+    var correct=false;
+    if (it.type==="mc"){
+      var radios=document.getElementsByName("q"+i), sel=null;
+      for (var k=0;k<radios.length;k++){ if (radios[k].checked){ sel=radios[k]; break; } }
+      if (!sel){ alert("Please select an answer."); return; }
+      correct = (parseInt(sel.value,10)===it.correctIndex);
+    } else if (it.type==="tf"){
+      var r2=document.getElementsByName("q"+i), sel2=null;
+      for (var j=0;j<r2.length;j++){ if (r2[j].checked){ sel2=r2[j]; break; } }
+      if (!sel2){ alert("Please select True/False."); return; }
+      correct = ((sel2.value==="true")===it.correctBool);
+    } else {
+      var inp=byId("q"+i+"-short"); if (!inp || !inp.value){ alert("Please type an answer."); return; }
+      var ok=false; for (var m=0;m<it.answerSet.length;m++){ if (norm(inp.value)===norm(it.answerSet[m])){ ok=true; break; } } correct=ok;
+    }
+
+    if (correct && !counted[i]){ counted[i]=true; score++; updateScore(); }
+
+    var correctDisp="";
+    if (it.type==="mc"){ correctDisp="Correct answer: "+String.fromCharCode(65+it.correctIndex)+" — "+it.choices[it.correctIndex]; }
+    else if (it.type==="tf"){ correctDisp="Correct answer: "+(it.correctBool?"True":"False"); }
+    else { correctDisp="Expected answer: "+it.answerSet[0]; }
+
+    fb.style.display="block";
+    fb.className="fb " + (correct ? "ok" : "bad");
+    st.textContent = correct ? "✅ Correct" : "❌ Incorrect";
+    cor.textContent = correctDisp;
+    en.textContent  = "Why (EN): " + it.en;
+    vi.textContent  = "Giải thích (VI): " + it.vi;
+  }
+
+  function updateScore(){ byId("scoreBox").textContent = "Score: " + score + " / " + items.length; }
+
+  function resetAll(){
+    score=0; counted=new Array(items.length); updateScore();
+    for (var i=0;i<items.length;i++){
+      var r=document.getElementsByName("q"+i); for (var k=0;k<r.length;k++){ r[k].checked=false; }
+      var inp=byId("q"+i+"-short"); if (inp){ inp.value=""; }
+      var fb=byId("fb-"+i); fb.style.display="none"; fb.className="fb";
+      byId("fb-status-"+i).textContent=""; byId("fb-correct-"+i).textContent=""; byId("fb-en-"+i).textContent=""; byId("fb-vi-"+i).textContent="";
+    }
+    if (review){ toggleReview(); }
+  }
+
+  function toggleReview(){
+    review=!review;
+    var host=byId("items");
+    var olds=host.getElementsByClassName("revblock");
+    while(olds.length){ olds[0].parentNode.removeChild(olds[0]); }
+    if (review){
+      for (var i=0;i<items.length;i++){
+        var it=items[i], card=byId("item-"+i), div=document.createElement("div"); div.className="revblock fb"; div.style.display="block";
+        var correctDisp="";
+        if (it.type==="mc"){ correctDisp="Correct answer: "+String.fromCharCode(65+it.correctIndex)+" — "+it.choices[it.correctIndex]; }
+        else if (it.type==="tf"){ correctDisp="Correct answer: "+(it.correctBool?"True":"False"); }
+        else { correctDisp="Expected answer: "+it.answerSet[0]; }
+        var t1=document.createElement("div"); t1.textContent=correctDisp;
+        var t2=document.createElement("div"); t2.textContent="Why (EN): "+it.en;
+        var t3=document.createElement("div"); t3.textContent="Giải thích (VI): "+it.vi;
+        div.appendChild(t1); div.appendChild(t2); div.appendChild(t3); card.appendChild(div);
+      }
+    }
+  }
+
+  if (document.readyState==="loading"){ document.addEventListener("DOMContentLoaded", start); }
+  else { start(); }
+})();</script>
+</body>
+</html>
